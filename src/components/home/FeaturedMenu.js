@@ -1,77 +1,21 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useApi } from "@/hooks/useApi";
+import FeaturedMenuPanel from "./FeaturedMenuPanel";
+import FeaturedMenuSkeleton from "./FeaturedMenuSkeleton";
 
-const MENU_HIGHLIGHTS = {
+const SECTION_COPY = {
   fi: {
     title: "Valikoituja makuja",
     subtitle: "Pieni kurkistus suosituimpiin tandoori- ja curryannoksiimme.",
     viewAll: "Katso koko ruokalista",
     favourite: "Suosikki",
-    categories: [
-      {
-        name: "Alkuruoat",
-        items: [
-          {
-            name: "Paneer Pakora",
-            desc: "Friteerattua tuorejuustoa maustetussa kikhernejauhotaikinassa.",
-            price: "7.00",
-            featured: false,
-          },
-          {
-            name: "Prawn Puri",
-            desc: "Mausteisia meheviä katkarapuja paistetun puri-leivän päällä.",
-            price: "8.90",
-            featured: false,
-          },
-          {
-            name: "Chicken Tikka",
-            desc: "Jogurtissa ja tandoorimausteissa marinoituja hiiligrillattuja kanapaloja.",
-            price: "9.00",
-            featured: true,
-          },
-          {
-            name: "Kasvissamosa (2 kpl)",
-            desc: "Rapeita leivonnaisia maustetulla peruna-, herne- ja yrttitäytteellä.",
-            price: "7.00",
-            featured: false,
-          },
-        ],
-      },
-      {
-        name: "Pääruoat",
-        items: [
-          {
-            name: "Murg Makhani (Voikana)",
-            desc: "Tandoorikanaa täyteläisessä tomaatti-, cashew- ja voikermakastikkeessa.",
-            price: "17.50",
-            featured: true,
-          },
-          {
-            name: "Mutton Rogan Josh",
-            desc: "Mureaa lammasta kashmirilaisessa aromaattisessa yrttikastikkeessa.",
-            price: "18.90",
-            featured: false,
-          },
-          {
-            name: "Palak Paneer",
-            desc: "Tuorejuustoa pehmeässä ja mausteisessa pinaatti-valkosipulikastikkeessa.",
-            price: "15.50",
-            featured: false,
-          },
-          {
-            name: "Tandoori Mix Tikka Sizzler",
-            desc: "Kanan, lampaan ja tuorejuuston tikkapaloja tirisevällä valurautapannulla.",
-            price: "20.50",
-            featured: false,
-          },
-        ],
-      },
-    ],
   },
   en: {
     title: "A taste of our menu",
@@ -79,93 +23,27 @@ const MENU_HIGHLIGHTS = {
       "A short preview of our most loved tandoor-fired and slow-simmered dishes.",
     viewAll: "View the full menu",
     favourite: "Favourite",
-    categories: [
-      {
-        name: "Starters",
-        items: [
-          {
-            name: "Paneer Pakora",
-            desc: "Deep-fried Indian cottage cheese fritters in spiced gram flour batter.",
-            price: "7.00",
-            featured: false,
-          },
-          {
-            name: "Prawn Puri",
-            desc: "Juicy spiced prawns served on fried golden Indian puri flatbread.",
-            price: "8.90",
-            featured: false,
-          },
-          {
-            name: "Chicken Tikka",
-            desc: "Boneless chicken marinated in spiced yogurt and char-roasted in the tandoor.",
-            price: "9.00",
-            featured: true,
-          },
-          {
-            name: "Vegetable Samosa (2 pcs)",
-            desc: "Crisp pastries stuffed with spiced potatoes, green peas and fresh herbs.",
-            price: "7.00",
-            featured: false,
-          },
-        ],
-      },
-      {
-        name: "Main courses",
-        items: [
-          {
-            name: "Murg Makhani (Butter Chicken)",
-            desc: "Roasted tandoori chicken simmered in rich tomato, cashew cream and churned butter.",
-            price: "17.50",
-            featured: true,
-          },
-          {
-            name: "Mutton Rogan Josh",
-            desc: "Tender braised lamb in Kashmiri chili and whole-spice onion gravy.",
-            price: "18.90",
-            featured: false,
-          },
-          {
-            name: "Palak Paneer",
-            desc: "House-made cottage cheese cubes in a creamy garlic-infused spinach sauce.",
-            price: "15.50",
-            featured: false,
-          },
-          {
-            name: "Tandoori Mix Tikka Sizzler",
-            desc: "Char-grilled chicken, lamb and paneer on a piping hot cast-iron plate.",
-            price: "20.50",
-            featured: false,
-          },
-        ],
-      },
-    ],
   },
 };
 
 export default function FeaturedMenu() {
   const { lang } = useLanguage();
   const reduce = useReducedMotion();
-  const currentMenu = MENU_HIGHLIGHTS[lang] || MENU_HIGHLIGHTS.fi;
+  const copy = SECTION_COPY[lang] || SECTION_COPY.fi;
   const fi = lang === "fi";
-  const money = (p) => (fi ? `${p.replace(".", ",")} €` : `€${p}`);
 
-  const columnVariants = {
-    hidden: { opacity: reduce ? 1 : 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: reduce ? 0 : 0.1,
-        delayChildren: reduce ? 0 : 0.1,
-      },
-    },
-  };
-  const itemVariants = {
-    hidden: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 18 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reduce ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] },
-    },
+  const { request, isLoading } = useApi();
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    request({ url: "/menu/featured", method: "GET" })
+      .then((res) => setCategories(res?.data || []))
+      .catch(() => setCategories([]));
+  }, [request]);
+
+  const money = (price) => {
+    const formatted = Number(price || 0).toFixed(2);
+    return fi ? `${formatted.replace(".", ",")} €` : `€${formatted}`;
   };
 
   return (
@@ -182,7 +60,7 @@ export default function FeaturedMenu() {
         @media (prefers-reduced-motion: reduce) { .fm-btn:hover .fm-shine { animation: none !important; } }
       `}</style>
 
-      {/* Dot pattern, same as the other sections */}
+      {/* Dot pattern */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
@@ -192,7 +70,7 @@ export default function FeaturedMenu() {
         }}
       />
 
-      {/* Floating plate on the left edge (wide screens only, so it never overlaps the menu) */}
+      {/* Floating plate on the left edge */}
       <motion.div
         aria-hidden="true"
         animate={
@@ -231,13 +109,12 @@ export default function FeaturedMenu() {
           className="mx-auto max-w-2xl space-y-4 text-center"
         >
           <h2 className="font-serif text-4xl font-bold leading-[1.1] tracking-tight text-brand-cream sm:text-5xl lg:text-6xl">
-            {currentMenu.title}
+            {copy.title}
           </h2>
           <p className="font-sans text-lg leading-relaxed text-[#D9C6A8]">
-            {currentMenu.subtitle}
+            {copy.subtitle}
           </p>
 
-          {/* Small diamond divider */}
           <div
             className="flex items-center justify-center gap-3 pt-2"
             aria-hidden="true"
@@ -249,67 +126,21 @@ export default function FeaturedMenu() {
         </motion.div>
 
         {/* Two menu panels */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
-          {currentMenu.categories.map((category) => (
-            <motion.div
-              key={category.name}
-              variants={columnVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-60px" }}
-              className="rounded-3xl border border-[#F2A93B]/20 bg-[#1C0D0A]/60 p-4 backdrop-blur-sm sm:p-6"
-            >
-              <motion.h3
-                variants={itemVariants}
-                className="mb-4 border-b border-dashed border-[#F2A93B]/30 px-2 pb-4 font-serif text-2xl font-bold text-[#F2A93B] sm:text-3xl"
-              >
-                {category.name}
-              </motion.h3>
-
-              <ul className="space-y-1">
-                {category.items.map((item) => (
-                  <motion.li
-                    key={item.name}
-                    variants={itemVariants}
-                    whileHover={reduce ? undefined : { x: 4 }}
-                    className={`rounded-2xl border p-3 transition-colors duration-300 sm:p-4 ${
-                      item.featured
-                        ? "border-[#F2A93B]/50 bg-[#3B1511]/70 shadow-md shadow-black/30"
-                        : "border-transparent hover:border-[#F2A93B]/25 hover:bg-[#3B1511]/30"
-                    }`}
-                  >
-                    <div className="flex items-end gap-3">
-                      <h4 className="font-serif text-lg font-bold leading-snug text-brand-cream sm:text-xl">
-                        {item.name}
-                      </h4>
-                      {item.featured && (
-                        <span className="mb-0.5 hidden shrink-0 items-center gap-1 rounded-full border border-[#F2A93B]/50 bg-[#1C0D0A]/70 px-2.5 py-0.5 font-sans text-xs font-semibold text-[#F2A93B] sm:inline-flex">
-                          <Star
-                            className="h-3 w-3 fill-current"
-                            aria-hidden="true"
-                          />
-                          {currentMenu.favourite}
-                        </span>
-                      )}
-                      {/* Dotted leader, like a printed menu */}
-                      <span
-                        aria-hidden="true"
-                        className="mb-1.5 min-w-4 flex-1 border-b border-dotted border-[#F2A93B]/35"
-                      />
-                      <span className="shrink-0 font-serif text-lg font-bold text-[#F2A93B] sm:text-xl">
-                        {money(item.price)}
-                      </span>
-                    </div>
-
-                    <p className="mt-1.5 max-w-[34em] font-sans text-[15px] leading-relaxed text-[#D9C6A8] sm:text-base">
-                      {item.desc}
-                    </p>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
+        {isLoading ? (
+          <FeaturedMenuSkeleton />
+        ) : (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+            {categories.map((category) => (
+              <FeaturedMenuPanel
+                key={category.id || category.slug}
+                category={category}
+                lang={lang}
+                favouriteLabel={copy.favourite}
+                formatMoney={money}
+              />
+            ))}
+          </div>
+        )}
 
         {/* View all */}
         <motion.div
@@ -327,7 +158,7 @@ export default function FeaturedMenu() {
               aria-hidden="true"
               className="fm-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 -translate-x-[150%] bg-white/40"
             />
-            <span className="relative">{currentMenu.viewAll}</span>
+            <span className="relative">{copy.viewAll}</span>
             <ArrowUpRight className="relative h-4 w-4" aria-hidden="true" />
           </Link>
         </motion.div>

@@ -84,7 +84,7 @@ export default function DeliverySuccess({ deliveryFee, order, onReset }) {
               <li className="flex items-baseline justify-between gap-4 pt-3 font-sans text-sm text-[#D9C6A8]/70 border-b border-dashed border-[#F2A93B]/30 pb-3">
                 <span>{fi ? "Toimitusmaksu" : "Delivery fee"}</span>
                 <span className="tabular-nums">
-                  {formatPrice(deliveryFee, lang)}
+                  {fi ? "Ravintola lisää" : "Will be added by restaurant"}
                 </span>
               </li>
             )}

@@ -11,16 +11,20 @@ export default function BuffetPricing() {
   const reduce = useReducedMotion();
   const fi = lang === "fi";
   const {
-    settings: { lunchBuffetPrice, lunchChildPrice, luchTakewayPrice },
+    settings: {
+      lunchBuffetPrice,
+      lunchChildPrice,
+      luchTakewayPrice,
+      lunchBuffetPriceWeekend,
+    },
     loading,
   } = useSettings();
-
-  //   console.log(lunchBuffetPrice, lunchChildPrice, luchTakewayPrice)
 
   const priceById = {
     buffet: lunchBuffetPrice,
     children: lunchChildPrice,
     takeaway: luchTakewayPrice,
+    "weekend-buffet": lunchBuffetPriceWeekend,
   };
 
   const tiers = BUFFET_INFO.tiers.map((tier) => ({
@@ -28,7 +32,7 @@ export default function BuffetPricing() {
     price: formatPrice(priceById[tier.id]),
   }));
 
-  console.log(tiers.map((tier) => tier.price));
+//   console.log(tiers.map((tier) => tier.price));
 
   const list = {
     hidden: { opacity: reduce ? 1 : 0 },

@@ -1,23 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import MenuShowcaseBlock from "./MenuShowcaseBlock.js";
-import { SHOWCASE_SECTIONS } from "./data/menuShowcase";
+import MenuShowcaseBlock from "./MenuShowcaseBlock";
+import MenuShowcaseSkeleton from "./MenuShowcaseSkeleton";
+import useMenuShowcase from "./useMenuShowcase";
 
-// The three editorial blocks (starters, mains, vegetarian and seafood).
+// The editorial zigzag blocks beneath the Menu hero banner.
 // Every second block is flipped so the photos alternate sides.
 export default function MenuShowcase() {
-  const [sections, setSections] = useState(SHOWCASE_SECTIONS);
-  useEffect(() => {
-    const shuffled = [...SHOWCASE_SECTIONS];
-
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-
-    setSections(shuffled);
-  }, []);
+  const { sections, loading } = useMenuShowcase({ shuffle: true });
 
   return (
     <section
@@ -38,13 +28,17 @@ export default function MenuShowcase() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl space-y-24 px-4 sm:px-6 md:space-y-32 lg:px-8">
-        {sections.map((section, index) => (
-          <MenuShowcaseBlock
-            key={section.id}
-            section={section}
-            reverse={index % 2 === 1}
-          />
-        ))}
+        {loading ? (
+          <MenuShowcaseSkeleton />
+        ) : (
+          sections.map((section, index) => (
+            <MenuShowcaseBlock
+              key={section.id || section.slug}
+              section={section}
+              reverse={index % 2 === 1}
+            />
+          ))
+        )}
       </div>
     </section>
   );

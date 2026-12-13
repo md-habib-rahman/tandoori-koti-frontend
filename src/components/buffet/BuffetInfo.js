@@ -10,10 +10,20 @@ export const BUFFET_INFO = {
       id: "buffet",
       featured: true,
       name: { fi: "Lounasbuffet", en: "Lunch buffet" },
-      price: "13.90",
+      price: "14.90",
       desc: {
         fi: "Sisältää kaikki lämpimät ruoat, salaattipöydän, tuoreen naan-leivän, kahvin ja jälkiruoan.",
         en: "Full access to all hot dishes, salad bar, fresh naan, tea, coffee and dessert.",
+      },
+    },
+    {
+      id: "weekend-buffet",
+      
+      name: { fi: "Viikonloppubuffet", en: "Weekend special buffet" },
+      price: "19.90",
+      desc: {
+        fi: "Sisältää viikonlopun erikoisherkut, lämpimät ruoat, salaattipöydän, naan-leivän, kahvin ja jälkiruoan.",
+        en: "Includes weekend specials, hot dishes, salad bar, naan, tea, coffee and dessert.",
       },
     },
     {

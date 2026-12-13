@@ -59,7 +59,7 @@ export default function Navbar() {
     { name: t?.nav?.menu || "Menu", href: "/menu" },
     { name: t?.nav?.buffet || "Buffet", href: "/buffet" },
     { name: t?.nav?.contact || "Yhteystiedot", href: "/contact" },
-    { name: t?.nav?.delivery || "Toimitus", href: "/contact#delivery" },
+    { name: t?.nav?.delivery || "Toimitus", href: "/delivery" },
   ];
 
   const reserveLabel = lang === "fi" ? "Varaa pöytä" : "Book a table";

@@ -14,6 +14,7 @@ export default function MenuShowcaseBlock({ section, reverse = true }) {
   const fi = lang === "fi";
   const pick = (o) => o[lang] || o.fi;
   const side = reverse ? 1 : -1; // which side the photo slides in from
+  console.log(section.items[1]);
 
   const list = {
     hidden: { opacity: reduce ? 1 : 0 },

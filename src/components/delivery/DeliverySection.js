@@ -240,7 +240,10 @@ export default function DeliverySection() {
         }}
       />
       {isClosed && (
-        <div role="status" className="relative z-10 mx-auto max-w-xl px-6">
+        <div
+          role="status"
+          className="relative z-10 mx-auto max-w-xl px-6 pt-32 pb-16"
+        >
           <div className="rounded-2xl border border-[#F2A93B]/35 bg-[#1C0D0A]/80 px-6 py-8 text-center backdrop-blur-sm sm:px-8">
             <h3 className="font-serif text-xl font-bold text-brand-cream sm:text-3xl">
               {fi

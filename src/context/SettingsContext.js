@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS = {
   lunchBuffetPrice: null,
   lunchChildPrice: null,
   luchTakewayPrice: null,
+  lunchBuffetPriceWeekend: null,
 };
 
 const SettingsContext = createContext(null);

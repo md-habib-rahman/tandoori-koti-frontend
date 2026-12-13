@@ -1,9 +1,10 @@
 // src/app/buffet/page.js
 import BuffetHero from "@/components/buffet/BuffetHero";
-import BuffetWeek from "@/components/buffet/BuffetWeek";
+
 import BuffetDetails from "@/components/buffet/BuffetDetails";
 import ReservationCta from "@/components/common/ReservationCta";
 import InstagramGrid from "@/components/common/InstagramGrid";
+import BuffetWeek from "@/components/buffet/BuffetWeek";
 
 export const metadata = {
   title: "Lounasbuffet | Tandoori Koti",
